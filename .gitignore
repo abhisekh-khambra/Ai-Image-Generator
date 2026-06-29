@@ -1,0 +1,14 @@
+# Backend build and local runtime artifacts
+backend/target/
+backend/data/
+backend/uploads/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example

@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ai-image-mysql
+    environment:
+      MYSQL_DATABASE: ai_image_generator
+      MYSQL_USER: ai_image_user
+      MYSQL_PASSWORD: ai_image_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: ai-image-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://mysql:3306/ai_image_generator?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: ai_image_user
+      DB_PASSWORD: ai_image_password
+      JWT_SECRET: change-this-secret-to-a-long-production-value-change-this-secret
+      APP_BASE_URL: http://localhost:8080
+      AI_PROVIDER: local
+    ports:
+      - "8080:8080"
+    volumes:
+      - generated_images:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: ai-image-frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api
+    ports:
+      - "5173:5173"
+
+volumes:
+  mysql_data:
+  generated_images:
